@@ -13,38 +13,38 @@ print("Pressione Ctrl+C para parar.")
 
 while True:
     try:
-        # 1. Escolhe um sensor aleatório para simular
+        # Escolhe um sensor aleatório para simular
         sensor_id = random.choice(SENSOR_IDS)
 
-        # 2. Gera dados simulados
+        # Gerando dados simulados
         dados = {
-            "temperatura": round(random.uniform(20.0, 35.0), 2),
-            "umidade": round(random.uniform(30.0, 60.0), 2),
+            "temperatura": round(random.uniform(15.0, 40.0), 2),
+            "umidade": round(random.uniform(10.0, 100.0), 2),
             "poeira": round(random.uniform(5.0, 75.0), 2)
         }
         
-        # 3. Monta o payload final
+        # payload final
         payload = {
             "sensor_id": sensor_id,
             "timestamp": int(time.time()), # Timestamp do "sensor"
             "data": dados
         }
 
-        # 4. Converte o payload (dict) para JSON string e depois para bytes
+        # Converte o payload (dict) para JSON string e depois para bytes
         payload_json = json.dumps(payload)
         payload_bytes = payload_json.encode('utf-8')
 
-        # 5. Prepara a requisição HTTP POST
+        # requisição HTTP POST
         req = urllib.request.Request(SERVER_URL, data=payload_bytes)
         req.add_header('Content-Type', 'application/json')
         req.add_header('Accept', 'application/json')
 
-        # 6. Envia a requisição
+        # Envia a requisição
         with urllib.request.urlopen(req) as response:
             print(f"[SIMULADOR] Enviado: {payload_json}")
             print(f"[SIMULADOR] Resposta do Servidor: {response.read().decode('utf-8')}")
 
-        # 7. Aguarda o próximo ciclo
+        # Aguarda o próximo ciclo
         time.sleep(INTERVALO_SEGUNDOS)
 
     except urllib.error.URLError as e:

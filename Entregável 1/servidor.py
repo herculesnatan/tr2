@@ -5,12 +5,8 @@ import time
 from threading import Lock
 
 # --- "Banco de Dados" simples em memória ---
-# Usamos um Lock para garantir que não haja problemas de concorrência
-# (embora http.server seja síncrono, é uma boa prática)
 dados_coletados = []
 dados_lock = Lock()
-# ----------------------------------------
-
 PORT = 8000
 
 class MeuHandler(http.server.BaseHTTPRequestHandler):
@@ -22,7 +18,7 @@ class MeuHandler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body.encode('utf-8'))
 
     def do_GET(self):
-        """ Lida com requisições GET (Exibir o Dashboard) """
+        """ Lida com requisições GET """
         if self.path == '/':
             # Gera o HTML do Dashboard dinamicamente
             html_body = "<html><head><title>Dashboard Ambiental</title>"
@@ -57,29 +53,29 @@ class MeuHandler(http.server.BaseHTTPRequestHandler):
             self._send_response(404, 'text/plain', 'Pagina nao encontrada')
 
     def do_POST(self):
-        """ Lida com requisições POST (Receber dados dos sensores) """
+        """ Lida com requisições POST """
         if self.path == '/api/data':
             try:
-                # 1. Lê o tamanho do conteúdo
+                # tamanho do conteúdo
                 content_length = int(self.headers['Content-Length'])
                 
-                # 2. Lê o corpo da requisição
+                # corpo da requisição
                 post_data_bytes = self.rfile.read(content_length)
                 
-                # 3. Converte o corpo (bytes) para string e depois para JSON
+                # Converte o corpo (bytes) para string e depois para JSON
                 post_data_str = post_data_bytes.decode('utf-8')
                 payload = json.loads(post_data_str)
 
-                # 4. Adiciona um timestamp do servidor (ou usa o do payload se confiável)
+                # Adiciona um timestamp do servidor 
                 payload['timestamp_servidor'] = int(time.time())
                 
-                # 5. Armazena os dados (de forma segura)
+                # Armazena os dados
                 with dados_lock:
                     dados_coletados.append(payload)
                 
                 print(f"[SERVIDOR] Dado recebido e armazenado: {payload}")
                 
-                # 6. Responde ao cliente (Gateway) que deu tudo certo
+                # Responde ao cliente que deu tudo certo
                 self._send_response(200, 'application/json', '{"status": "ok"}')
 
             except Exception as e:
@@ -88,7 +84,7 @@ class MeuHandler(http.server.BaseHTTPRequestHandler):
         else:
             self._send_response(404, 'text/plain', 'Rota POST nao encontrada')
 
-# --- Inicia o servidor ---
+# Inicia o servidor 
 with socketserver.TCPServer(("", PORT), MeuHandler) as httpd:
     print(f"Servidor iniciado na porta {PORT}")
     print(f"Acesse o dashboard em: http://localhost:{PORT}")
