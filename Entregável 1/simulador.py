@@ -26,11 +26,10 @@ while True:
         # payload final
         payload = {
             "sensor_id": sensor_id,
-            "timestamp": int(time.time()), # Timestamp do "sensor"
+            "timestamp": int(time.time()), 
             "data": dados
         }
 
-        # Converte o payload (dict) para JSON string e depois para bytes
         payload_json = json.dumps(payload)
         payload_bytes = payload_json.encode('utf-8')
 
